@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --card-muted: #f8fafc;
+  --foreground: #0f172a;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --accent: #ccfbf1;
+  --accent-foreground: #0f766e;
+  --success: #047857;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --warning: #b45309;
+  --warning-soft: rgba(245, 158, 11, 0.15);
+  --danger: #be123c;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --info: #0369a1;
+  --info-soft: rgba(14, 165, 233, 0.14);
+}
+
+.dark {
+  --bg: #0b1120;
+  --card: #111827;
+  --card-muted: #1e293b;
+  --foreground: #f1f5f9;
+  --muted-foreground: #94a3b8;
+  --border: #1e293b;
+  --primary: #14b8a6;
+  --primary-foreground: #042f2e;
+  --accent: rgba(20, 184, 166, 0.16);
+  --accent-foreground: #5eead4;
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --warning: #fbbf24;
+  --warning-soft: rgba(245, 158, 11, 0.16);
+  --danger: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.18);
+  --info: #38bdf8;
+  --info-soft: rgba(14, 165, 233, 0.16);
+}
+
+[data-accent="indigo"] {
+  --primary: #4338ca;
+  --accent: rgba(67, 56, 202, 0.12);
+  --accent-foreground: #4338ca;
+}
+.dark[data-accent="indigo"] {
+  --primary: #818cf8;
+  --accent: rgba(129, 140, 248, 0.16);
+  --accent-foreground: #a5b4fc;
+}
+
+[data-accent="amber"] {
+  --primary: #b45309;
+  --accent: rgba(180, 83, 9, 0.12);
+  --accent-foreground: #b45309;
+}
+.dark[data-accent="amber"] {
+  --primary: #f59e0b;
+  --accent: rgba(245, 158, 11, 0.16);
+  --accent-foreground: #fcd34d;
+}
+
+[data-accent="slate"] {
+  --primary: #334155;
+  --accent: rgba(51, 65, 85, 0.12);
+  --accent-foreground: #334155;
+}
+.dark[data-accent="slate"] {
+  --primary: #94a3b8;
+  --accent: rgba(148, 163, 184, 0.16);
+  --accent-foreground: #cbd5e1;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-muted: var(--card-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--foreground);
+  font-family: "Inter", "Noto Sans Khmer", "Khmer OS", system-ui, -apple-system, sans-serif;
+}
+
+.khmer-safe {
+  font-family: "Inter", "Noto Sans Khmer", "Khmer OS System", "Khmer OS", sans-serif;
+  line-height: 1.55;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-text-size="sm"] { font-size: 13px; }
+html[data-text-size="md"] { font-size: 14px; }
+html[data-text-size="lg"] { font-size: 15.5px; }
+html[data-text-size="xl"] { font-size: 17px; }
