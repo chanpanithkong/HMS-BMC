@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
-from psycopg.types.range import Range
+from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -423,7 +423,7 @@ async def seed_database(db: AsyncSession) -> None:
 
     room201 = room_by_num["201"]
     room201.occupancy_status = "OCCUPIED"
-    db.add(RoomAssignment(hotel_id=hotel.id, reservation_room_id=rr1.id, room_id=room201.id, stay_range=Range(arr_inhouse, dep_inhouse, "[)"), is_active=True))
+    db.add(RoomAssignment(hotel_id=hotel.id, reservation_room_id=rr1.id, room_id=room201.id, stay_range=Range(arr_inhouse, dep_inhouse, bounds="[)"), is_active=True))
     db.add(CheckIn(hotel_id=hotel.id, reservation_room_id=rr1.id, room_id=room201.id, checked_in_by=user_map["recept"].id))
 
     for off in range(3):
@@ -480,7 +480,7 @@ async def seed_database(db: AsyncSession) -> None:
     rr2 = ReservationRoom(hotel_id=hotel.id, reservation_id=res2.id, room_type_id=rt_dlx.id, rate_plan_id=rp_corp.id, arrival=today, departure=today + timedelta(days=2), adults=1, children=0, status="CONFIRMED", estimated_line_total=Decimal("116.00"))
     db.add(rr2)
     await db.flush()
-    db.add(RoomAssignment(hotel_id=hotel.id, reservation_room_id=rr2.id, room_id=room_by_num["202"].id, stay_range=Range(today, today + timedelta(days=2), "[)"), is_active=True))
+    db.add(RoomAssignment(hotel_id=hotel.id, reservation_room_id=rr2.id, room_id=room_by_num["202"].id, stay_range=Range(today, today + timedelta(days=2), bounds="[)"), is_active=True))
     for off in range(2):
         n_date = today + timedelta(days=off)
         db.add(ReservationRoomNight(reservation_room_id=rr2.id, night=n_date, rate_amount=Decimal("58.00")))
@@ -506,7 +506,7 @@ async def seed_database(db: AsyncSession) -> None:
     wo1 = MaintenanceWorkOrder(hotel_id=hotel.id, work_order_number="WO-2026-000001", room_id=room108.id, location="Room 108", category="HVAC", priority="HIGH", status="IN_PROGRESS", title="Split A/C Compressor Replacement", description="Cooling coil pressure drop detected; compressor replacement scheduled.", assigned_to_employee_id=emp_maint.id, due_date=today + timedelta(days=2), labour_cost=Decimal("45.00"))
     db.add(wo1)
     await db.flush()
-    db.add(RoomBlock(hotel_id=hotel.id, room_id=room108.id, block_type="OOO", start_date=today, end_date=today + timedelta(days=3), block_range=Range(today, today + timedelta(days=3), "[)"), reason="A/C compressor replacement", work_order_id=wo1.id, status="ACTIVE"))
+    db.add(RoomBlock(hotel_id=hotel.id, room_id=room108.id, block_type="OOO", start_date=today, end_date=today + timedelta(days=3), block_range=Range(today, today + timedelta(days=3), bounds="[)"), reason="A/C compressor replacement", work_order_id=wo1.id, status="ACTIVE"))
     for off in range(3):
         inv_row = (await db.execute(select(RoomTypeInventory).where(RoomTypeInventory.room_type_id == rt_std.id, RoomTypeInventory.night == today + timedelta(days=off)))).scalar_one()
         inv_row.sellable -= 1

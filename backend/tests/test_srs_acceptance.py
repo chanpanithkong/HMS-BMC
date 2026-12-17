@@ -205,26 +205,32 @@ def test_live_acceptance_suite():
         plans = client.get(f"{BASE_URL}/rate-plans", headers=gm_hdr).json()["items"]
         bar_plan = next(p for p in plans if p["code"] == "BAR")
         r103 = next(x for x in rooms if x["room_number"] == "103")
-        arr = date.today() + timedelta(days=20)
-        dep = date.today() + timedelta(days=23)
-        idem_k = str(uuid.uuid4())
-        res_payload = {
-            "primary_guest_id": g_with_id["id"],
-            "rooms": [
-                {
-                    "room_type_id": r103["room_type_id"],
-                    "rate_plan_id": bar_plan["id"],
-                    "arrival": str(arr),
-                    "departure": str(dep),
-                    "adults": 2,
-                    "children": 0,
-                    "room_id": r103["id"],
-                }
-            ],
-            "source": "PHONE",
-        }
-        r_res1 = client.post(f"{BASE_URL}/reservations", headers={**rec_hdr, "Idempotency-Key": idem_k}, json=res_payload)
-        assert r_res1.status_code == 201, r_res1.text
+        arr = dep = None
+        r_res1 = None
+        for day_offset in range(20, 110, 6):
+            cand_arr = date.today() + timedelta(days=day_offset)
+            cand_dep = cand_arr + timedelta(days=3)
+            idem_k = str(uuid.uuid4())
+            res_payload = {
+                "primary_guest_id": g_with_id["id"],
+                "rooms": [
+                    {
+                        "room_type_id": r103["room_type_id"],
+                        "rate_plan_id": bar_plan["id"],
+                        "arrival": str(cand_arr),
+                        "departure": str(cand_dep),
+                        "adults": 2,
+                        "children": 0,
+                        "room_id": r103["id"],
+                    }
+                ],
+                "source": "PHONE",
+            }
+            resp = client.post(f"{BASE_URL}/reservations", headers={**rec_hdr, "Idempotency-Key": idem_k}, json=res_payload)
+            if resp.status_code == 201:
+                arr, dep, r_res1 = cand_arr, cand_dep, resp
+                break
+        assert r_res1 is not None and r_res1.status_code == 201, "Could not find free test dates for room 103"
         r_res_replay = client.post(f"{BASE_URL}/reservations", headers={**rec_hdr, "Idempotency-Key": idem_k}, json=res_payload)
         assert r_res_replay.json()["booking_ref"] == r_res1.json()["booking_ref"]
 
@@ -273,15 +279,24 @@ def test_live_acceptance_suite():
         )
         assert r_cxl.status_code == 200
         assert r_cxl.json()["status"] == "CANCELLED"
+        # Clean up primary test reservation so repeat runs stay clean
+        r_cxl1 = client.post(
+            f"{BASE_URL}/reservations/{r_res1.json()['id']}/cancel",
+            headers=rec_hdr,
+            json={"reason": "Test cleanup"},
+        )
+        assert r_cxl1.status_code == 200
 
         # AT-EXP-02: Self-approval rejected
+        cfg = client.get(f"{BASE_URL}/settings/overview", headers=gm_hdr).json()
+        hotel_bdate = cfg["hotel"]["business_date"]
         exp_cats = client.get(f"{BASE_URL}/expenses", headers=acct_hdr).json()["categories"]
         r_exp = client.post(
             f"{BASE_URL}/expenses",
             headers=gm_hdr,
             json={
                 "category_id": exp_cats[0]["id"],
-                "expense_date": str(date.today()),
+                "expense_date": hotel_bdate,
                 "description": "Test Self Approval Block",
                 "payee": "Vendor",
                 "payment_method": "CASH",
@@ -298,7 +313,7 @@ def test_live_acceptance_suite():
         r_rpt_forb = client.post(
             f"{BASE_URL}/reports/RPT-21/run",
             headers=rec_hdr,
-            json={"date_from": str(date.today()), "date_to": str(date.today()), "format": "json"},
+            json={"date_from": hotel_bdate, "date_to": hotel_bdate, "format": "json"},
         )
         assert r_rpt_forb.status_code == 403
 

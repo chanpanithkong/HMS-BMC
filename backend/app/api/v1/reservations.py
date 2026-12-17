@@ -6,7 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, Request, Response
-from psycopg.types.range import Range
+from sqlalchemy.dialects.postgresql import Range
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
@@ -508,7 +508,7 @@ async def create_reservation(
 
         if line.room_id and not body.is_tentative:
             # Verify room not OOO in stay range
-            rng = Range(line.arrival, line.departure, "[)")
+            rng = Range(line.arrival, line.departure, bounds="[)")
             ooo = (
                 await db.execute(
                     select(RoomBlock).where(
@@ -664,7 +664,7 @@ async def assign_room(
     if not room:
         raise not_found_error("Room not found.")
 
-    rng = Range(rr.arrival, rr.departure, "[)")
+    rng = Range(rr.arrival, rr.departure, bounds="[)")
     ooo = (
         await db.execute(
             select(RoomBlock).where(
@@ -746,7 +746,7 @@ async def modify_reservation(
         # Update active assignment range if exists
         assign = (await db.execute(select(RoomAssignment).where(RoomAssignment.reservation_room_id == rr.id, RoomAssignment.is_active.is_(True)))).scalar_one_or_none()
         if assign:
-            assign.stay_range = Range(new_arr, new_dep, "[)")
+            assign.stay_range = Range(new_arr, new_dep, bounds="[)")
             try:
                 await db.flush()
             except IntegrityError as exc:

@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request
-from psycopg.types.range import Range
+from sqlalchemy.dialects.postgresql import Range
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -536,7 +536,7 @@ async def create_room_rate(
     if body.rate_kind in ("SEASON", "SPECIAL_DATE"):
         if not body.valid_from or not body.valid_to or body.valid_to <= body.valid_from:
             raise business_rule_error("BR-011", "SEASON and SPECIAL_DATE rates require valid_to > valid_from.")
-        valid_range = Range(body.valid_from, body.valid_to, "[)")
+        valid_range = Range(body.valid_from, body.valid_to, bounds="[)")
 
     rr = RoomRate(
         hotel_id=current.hotel_id,
@@ -682,7 +682,7 @@ async def create_room_block(
         raise conflict_error("ROOM_OCCUPIED", "Cannot set room Out of Order while occupied. Complete a room move first.")
 
     # Check overlapping active room assignments
-    rng = Range(body.start_date, body.end_date, "[)")
+    rng = Range(body.start_date, body.end_date, bounds="[)")
     conflicts = (
         await db.execute(
             select(Reservation.booking_ref, ReservationRoom.arrival, ReservationRoom.departure)
@@ -773,7 +773,7 @@ async def search_availability(
     plans = (await db.execute(select(RatePlan).where(RatePlan.hotel_id == current.hotel_id, RatePlan.is_active.is_(True)))).scalars().all()
     selected_plan = next((p for p in plans if (rate_plan_id is None or p.id == rate_plan_id)), None)
 
-    rng = Range(arrival, departure, "[)")
+    rng = Range(arrival, departure, bounds="[)")
     results: list[dict[str, Any]] = []
 
     for rt in room_types:

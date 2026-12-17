@@ -64,7 +64,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <PageHeader
         icon={LayoutDashboard}
-        title={`Welcome, ${user?.display_name || "Team"}`}
+        title={`${tr("Welcome")}, ${user?.display_name || tr("Team")}`}
         subtitle="Real-time hotel occupancy, revenue, and operational readiness"
         action={
           <div className="flex items-center gap-2">

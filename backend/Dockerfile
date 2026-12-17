@@ -28,6 +28,7 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 COPY alembic.ini .
 COPY alembic ./alembic
 COPY app ./app
+COPY tests ./tests
 
 EXPOSE 8000
 

@@ -47,13 +47,13 @@ def upgrade() -> None:
             """
         )
     )
+    op.execute(sa.text("DROP TRIGGER IF EXISTS trg_audit_logs_immutable ON audit_logs"))
     op.execute(
         sa.text(
             """
-            DROP TRIGGER IF EXISTS trg_audit_logs_immutable ON audit_logs;
             CREATE TRIGGER trg_audit_logs_immutable
             BEFORE UPDATE OR DELETE ON audit_logs
-            FOR EACH ROW EXECUTE FUNCTION hms_prevent_audit_mutation();
+            FOR EACH ROW EXECUTE FUNCTION hms_prevent_audit_mutation()
             """
         )
     )
@@ -70,13 +70,13 @@ def upgrade() -> None:
         )
     )
     for tbl in ("folio_charges", "payments", "invoices", "refunds", "inventory_transactions"):
+        op.execute(sa.text(f"DROP TRIGGER IF EXISTS trg_{tbl}_no_delete ON {tbl}"))
         op.execute(
             sa.text(
                 f"""
-                DROP TRIGGER IF EXISTS trg_{tbl}_no_delete ON {tbl};
                 CREATE TRIGGER trg_{tbl}_no_delete
                 BEFORE DELETE ON {tbl}
-                FOR EACH ROW EXECUTE FUNCTION hms_prevent_financial_delete();
+                FOR EACH ROW EXECUTE FUNCTION hms_prevent_financial_delete()
                 """
             )
         )

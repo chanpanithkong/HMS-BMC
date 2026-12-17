@@ -6,7 +6,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, Request, Response
-from psycopg.types.range import Range
+from sqlalchemy.dialects.postgresql import Range
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -403,7 +403,7 @@ async def check_in_guest(
                 hotel_id=current.hotel_id,
                 reservation_room_id=rr.id,
                 room_id=room.id,
-                stay_range=Range(rr.arrival, rr.departure, "[)"),
+                stay_range=Range(rr.arrival, rr.departure, bounds="[)"),
                 is_active=True,
                 assigned_by=current.user.id,
             )
@@ -581,7 +581,7 @@ async def walk_in_check_in(
     for n in priced:
         db.add(ReservationRoomNight(reservation_room_id=rr.id, night=n.night, rate_amount=n.base_rate, extra_person_amount=n.extra_person_amount))
 
-    db.add(RoomAssignment(hotel_id=current.hotel_id, reservation_room_id=rr.id, room_id=room.id, stay_range=Range(bdate, body.departure, "[)"), is_active=True, assigned_by=current.user.id))
+    db.add(RoomAssignment(hotel_id=current.hotel_id, reservation_room_id=rr.id, room_id=room.id, stay_range=Range(bdate, body.departure, bounds="[)"), is_active=True, assigned_by=current.user.id))
     room.occupancy_status = "OCCUPIED"
     ci = CheckIn(hotel_id=current.hotel_id, reservation_room_id=rr.id, room_id=room.id, checked_in_by=current.user.id)
     db.add(ci)
@@ -628,7 +628,7 @@ async def move_room(
             hotel_id=current.hotel_id,
             reservation_room_id=rr.id,
             room_id=to_room.id,
-            stay_range=Range(hotel.business_date, rr.departure, "[)"),
+            stay_range=Range(hotel.business_date, rr.departure, bounds="[)"),
             is_active=True,
             assigned_by=current.user.id,
         )

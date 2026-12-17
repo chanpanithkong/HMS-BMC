@@ -1,0 +1,43 @@
+# Environment & secrets (never commit real .env files)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.demo_credential*
+
+# Python / FastAPI / Pytest
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js / Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+frontend/next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+
+# Local runtime artifacts, backups & OS files
+backups/
+*.dump
+*.dump.gz
+tmp/
+/tmp/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
